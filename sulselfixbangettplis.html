@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Peta Kepadatan Penduduk Provinsi Sulawesi Selatan</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Leaflet CSS -->
+    <link 
+        rel="stylesheet" 
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        header {
+            text-align: center;
+            background: #1e6091;
+            color: white;
+            padding: 10px;
+            font-size: 18px;
+        }
+
+        #map {
+            width: 100%;
+            height: 90vh;
+        }
+
+        .legend {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            line-height: 18px;
+        }
+
+        .legend i {
+            width: 12px;
+            height: 12px;
+            float: left;
+            margin-right: 8px;
+            margin-top: 3px;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    Peta Kepadatan Penduduk Provinsi Sulawesi Selatan
+</header>
+
+<div id="map"></div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // Inisialisasi peta (Sulawesi Selatan)
+    const map = L.map('map').setView([-4.8, 119.8], 7);
+
+    // Basemap OSM
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Fungsi icon marker
+    function markerIcon(color) {
+        return new L.Icon({
+            iconUrl: `https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-${color}.png`,
+            shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+    }
+
+    // Data Kepadatan Penduduk Sulawesi Selatan
+    const dataSulsel = [
+        { nama: "Kota Makassar", lat: -5.1477, lng: 119.4327, penduduk: 1500000, kelas: "Tinggi" },
+        { nama: "Kab. Gowa", lat: -5.3166, lng: 119.7426, penduduk: 760000, kelas: "Sedang" },
+        { nama: "Kab. Maros", lat: -5.0050, lng: 119.5730, penduduk: 390000, kelas: "Sedang" },
+        { nama: "Kab. Bone", lat: -4.5386, lng: 120.3279, penduduk: 820000, kelas: "Sedang" },
+        { nama: "Kab. Bulukumba", lat: -5.4329, lng: 120.2051, penduduk: 450000, kelas: "Rendah" },
+        { nama: "Kab. Pangkep", lat: -4.8056, lng: 119.5572, penduduk: 350000, kelas: "Rendah" },
+        { nama: "Kab. Wajo", lat: -4.0225, lng: 120.0665, penduduk: 420000, kelas: "Rendah" },
+        { nama: "Kab. Luwu Timur", lat: -2.5824, lng: 121.1050, penduduk: 280000, kelas: "Rendah" }
+    ];
+
+    // Tambahkan marker
+    dataSulsel.forEach(d => {
+        let warna = d.kelas === "Tinggi" ? "red" :
+                    d.kelas === "Sedang" ? "orange" : "green";
+
+        L.marker([d.lat, d.lng], { icon: markerIcon(warna) })
+            .addTo(map)
+            .bindPopup(`
+                <b>${d.nama}</b><br>
+                Jumlah Penduduk: ${d.penduduk.toLocaleString()} jiwa<br>
+                Kelas Kepadatan: ${d.kelas}
+            `);
+    });
+
+    // Legend
+    const legend = L.control({ position: 'bottomright' });
+    legend.onAdd = function () {
+        const div = L.DomUtil.create('div', 'legend');
+        div.innerHTML = `
+            <strong>Kepadatan Penduduk</strong><br><br>
+            <i style="background: green"></i> Rendah<br>
+            <i style="background: orange"></i> Sedang<br>
+            <i style="background: red"></i> Tinggi
+        `;
+        return div;
+    };
+    legend.addTo(map);
+</script>
+
+</body>
+</html>. 
